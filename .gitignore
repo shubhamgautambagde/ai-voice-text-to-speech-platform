@@ -1,0 +1,4 @@
+config/config.php
+storage/private/audio/*
+!storage/private/audio/.gitkeep
+*.log

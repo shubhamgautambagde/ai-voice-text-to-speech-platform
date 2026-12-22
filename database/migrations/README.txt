@@ -1,0 +1,1 @@
+-- Future migrations go here as 001_*.sql, applied in order. schema.sql is the clean-install baseline.
