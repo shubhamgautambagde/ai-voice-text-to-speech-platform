@@ -93,15 +93,27 @@ input[type=range]{width:100%;accent-color:var(--a)}
 .proj small{color:var(--mut);display:block}
 .proj button{cursor:pointer;font:inherit;padding:7px 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--txt)}
 #status{color:var(--c);font-size:.92rem;min-height:1.4em}
+.card button,.step button{margin-top:16px;cursor:pointer;font:inherit;font-weight:700;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:rgba(232,121,249,.14);color:#fff}
+.card button:hover,.step button:hover{border-color:var(--a)}
+.plan.selected{outline:2px solid var(--c);outline-offset:3px}
+.plan .btn{width:100%;cursor:pointer;border:0;font:inherit}
+.panel{border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0;background:rgba(0,0,0,.25)}
+.panel h3{margin-bottom:6px}.panel p{color:var(--mut);font-size:.93rem}
+.entry{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:9px 13px;margin:8px 0;background:rgba(0,0,0,.25)}
+.entry button{cursor:pointer;font:inherit;padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--txt)}
+.sample{cursor:pointer;font:inherit}
+.wave{cursor:pointer}.wave:focus{outline:2px solid var(--c);outline-offset:3px}
+.check{display:flex;gap:10px;align-items:flex-start;margin:12px 0;color:var(--mut);font-size:.93rem}
+.check input{margin-top:4px;width:18px;height:18px;accent-color:var(--a)}
 @media(max-width:640px){.row,.row3{grid-template-columns:1fr}.mock{padding:20px 16px}}
 @media(max-width:640px){.navlinks{display:none}.badge{display:none}.plan.hot{transform:none}.hero{padding-top:56px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
-<body>
+<body id="top">
 <nav><div class="wrap">
-<a class="logo" href="#"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i>VoiceStudio</a>
-<div class="navlinks"><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>
+<a class="logo" href="#top" aria-label="VoiceStudio home"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i>VoiceStudio</a>
+<div class="navlinks"><a href="#studio">Studio</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>
 <a class="btn" href="https://github.com/shubhamgautambagde/ai-voice-text-to-speech-platform">View source</a>
 </div></nav>
 
@@ -122,6 +134,11 @@ input[type=range]{width:100%;accent-color:var(--a)}
 <input type="text" id="projTitle" placeholder="e.g. Course intro narration" maxlength="120">
 <label for="scriptText">Your script</label>
 <textarea id="scriptText" maxlength="5000" placeholder="Type or paste the text you want to hear...">Welcome to VoiceStudio. Teach it to say your city, your brand and your names exactly right, then generate studio-quality narration in one click.</textarea>
+<div class="controls" aria-label="Sample scripts">
+<button type="button" class="chip sample" data-sample="Welcome to VoiceStudio. Teach it to say your city, your brand and your names exactly right, then generate studio-quality narration in one click.">Sample: Product intro</button>
+<button type="button" class="chip sample" data-sample="In this lesson, we will learn how clear narration helps students finish the course. Press play and listen to the pace, then adjust the speed to match your video.">Sample: Course lesson</button>
+<button type="button" class="chip sample" data-sample="Limited offer this week. Get a professional website for your business, with clear pricing, fast delivery and support you can actually reach.">Sample: Advertisement</button>
+</div>
 <div class="stats">
 <span class="chip on" id="charCount">0 characters</span>
 <span class="chip" id="creditEst">0 credits estimated (1 credit / character)</span>
@@ -145,9 +162,50 @@ input[type=range]{width:100%;accent-color:var(--a)}
 <button class="btn ghost" id="stopBtn" type="button">Stop</button>
 <button class="btn ghost" id="saveBtn" type="button">Save project</button>
 <button class="btn ghost" id="clearBtn" type="button">Clear text</button>
+<button class="btn ghost" id="pauseBtn" type="button">Pause / resume</button>
+<button class="btn ghost" id="mp3Btn" type="button">Download MP3</button>
+<button class="btn ghost" id="exportBtn" type="button">Export usage CSV</button>
 </div>
+<div class="notice" id="mp3Notice" hidden><strong>MP3 download needs a provider.</strong> This browser demo can only play a device voice; it cannot create an MP3 file, so no fake file is offered. In the full self-hosted app, the owner adds a licensed TTS provider (endpoint, API key and provider voice IDs in server config), generation reserves credits, and the real MP3/WAV lands in the private audio library. Without a provider, jobs fail cleanly and credits are refunded.</div>
 <p id="status" role="status" aria-live="polite"></p>
-<div class="player" aria-hidden="true"><div class="wave" id="wave"></div><span class="time" id="time">Ready</span></div>
+<div class="player"><button class="play" id="wavePlayBtn" type="button" aria-label="Play or stop the script">▶</button><div class="wave" id="wave" role="button" tabindex="0" aria-label="Waveform: click to play from that point in the script" title="Click to play from that point"></div><span class="time" id="time">Ready</span></div>
+<p style="color:var(--mut);font-size:.88rem;margin-top:8px">Waveform player is live: press play, or click a point on the waveform to hear the script from roughly that position.</p>
+
+<div class="panel" id="pronPanel">
+<h3>Pronunciation control</h3>
+<p>Teach the studio a name or brand once. Whole-word substitution is applied to the spoken text only — your script stays unchanged. Entries save in this browser.</p>
+<div class="row">
+<div><label for="pronWord">Written word</label><input type="text" id="pronWord" placeholder="e.g. Nagpur" maxlength="60"></div>
+<div><label for="pronSay">Say it as</label><input type="text" id="pronSay" placeholder="e.g. Naag-poor" maxlength="80"></div>
+</div>
+<div class="actions"><button class="btn ghost" id="pronAddBtn" type="button">Add pronunciation</button><button class="btn ghost" id="pronPreviewBtn" type="button">Preview spoken text</button></div>
+<p id="pronPreview" style="color:var(--c);font-size:.93rem"></p>
+<div id="pronList"></div>
+</div>
+
+<div class="panel" id="consentPanel">
+<h3>Consent-gated custom voices</h3>
+<p>Honest limit: this demo cannot clone a voice. In the full app a custom voice stays blocked until an active consent record from the voice owner exists; revoking consent stops new and queued jobs. You can record or revoke a demo consent record here to see the gate work — it is stored only in this browser and enables no cloning.</p>
+<label for="customVoiceName">Custom voice name</label>
+<input type="text" id="customVoiceName" placeholder="e.g. My narration voice" maxlength="80">
+<label class="check" for="consentCheck"><input type="checkbox" id="consentCheck"><span>I confirm the voice owner has given consent for this voice to be used, and I understand cloning still needs the owner's licensed provider in the full app.</span></label>
+<div class="actions"><button class="btn ghost" id="consentBtn" type="button">Record consent (demo)</button><button class="btn ghost" id="revokeBtn" type="button">Revoke consent</button></div>
+<p id="consentStatus" role="status" aria-live="polite" style="color:var(--c)"></p>
+</div>
+
+<div class="panel" id="ledgerPanel">
+<h3>Credit ledger &amp; usage export</h3>
+<p>Every preview you play in this demo is logged below at 1 credit per character (demo only — no real credits are charged). Export the log as a real CSV file.</p>
+<div class="actions"><button class="btn ghost" id="exportBtn2" type="button">Download usage CSV</button><button class="btn ghost" id="clearLedgerBtn" type="button">Clear ledger</button></div>
+<div id="ledgerList"></div>
+</div>
+
+<div class="panel" id="adminPanel">
+<h3>Demo admin summary</h3>
+<p id="adminSummary">Loading demo summary...</p>
+<div class="actions"><button class="btn ghost" id="refreshAdminBtn" type="button">Refresh summary</button><button class="btn ghost" id="resetDemoBtn" type="button">Reset demo data</button></div>
+<p>Full admin (voices, plans, credits, user suspension, audit logs, cron queue) runs in the self-hosted PHP + MySQL app, not on this static page.</p>
+</div>
 <h3 style="margin:22px 0 6px">Saved projects (this browser)</h3>
 <p style="color:var(--mut);font-size:.9rem">Stored in localStorage on your device. Load restores text, voice, speed and pitch.</p>
 <div id="projectList"></div>
@@ -158,32 +216,34 @@ input[type=range]{width:100%;accent-color:var(--a)}
 <h2>Everything a voice product needs</h2>
 <p class="lead">Built for creators, course makers and teams who need narration they own — with honest limits, never fake audio.</p>
 <div class="grid">
-<div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="#e879f9" stroke-width="2"><path d="M12 3v10m0 0a4 4 0 1 0 4 4"/><circle cx="12" cy="17" r="4"/></svg><h3>Guest browser preview</h3><p>Visitors hear text instantly with a device voice — nothing uploaded, character-capped, zero setup.</p></div>
-<div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h13"/></svg><h3>Pronunciation control</h3><p>Teach it names and places once — whole-word substitution applied before synthesis and shown in the job.</p></div>
-<div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><h3>Consent-gated custom voices</h3><p>Custom voices stay blocked until an active consent record exists — revocation stops queued jobs too.</p></div>
-<div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="#e879f9" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg><h3>Credit ledger, auto-refund</h3><p>1 credit per character, reserved atomically. Retries never double-charge; failures refund exactly once.</p></div>
-<div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 19h16"/></svg><h3>Private audio library</h3><p>Generated MP3/WAV lives in private storage with ownership-checked downloads — no public links, no IDOR.</p></div>
-<div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg><h3>Full admin</h3><p>Voices, plans, credits, user suspension and audit logs — plus a cron queue safety net for stuck jobs.</p></div>
+<div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="#e879f9" stroke-width="2"><path d="M12 3v10m0 0a4 4 0 1 0 4 4"/><circle cx="12" cy="17" r="4"/></svg><h3>Guest browser preview</h3><p>Visitors hear text instantly with a device voice — nothing uploaded, character-capped, zero setup.</p><button type="button" id="guestBtn">Try guest preview</button></div>
+<div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h13"/></svg><h3>Pronunciation control</h3><p>Teach it names and places once — whole-word substitution applied before synthesis and shown in the job.</p><button type="button" id="pronBtn">Open pronunciation tool</button></div>
+<div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><h3>Consent-gated custom voices</h3><p>Custom voices stay blocked until an active consent record exists — revocation stops queued jobs too.</p><button type="button" id="consentCardBtn">See the consent gate</button></div>
+<div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="#e879f9" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg><h3>Credit ledger, auto-refund</h3><p>1 credit per character, reserved atomically. Retries never double-charge; failures refund exactly once.</p><button type="button" id="ledgerBtn">Open credit ledger</button></div>
+<div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 19h16"/></svg><h3>Private audio library</h3><p>Generated MP3/WAV lives in private storage with ownership-checked downloads — no public links, no IDOR.</p><button type="button" id="libraryBtn">Open saved projects</button></div>
+<div class="card reveal"><svg viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg><h3>Full admin</h3><p>Voices, plans, credits, user suspension and audit logs — plus a cron queue safety net for stuck jobs.</p><button type="button" id="adminBtn">View demo admin summary</button></div>
 </div></div></section>
 
 <section id="how"><div class="wrap">
 <h2>From script to speech in four steps</h2>
 <p class="lead">The same flow your users get on day one.</p>
 <div class="steps">
-<div class="step reveal"><h3>Write in Studio</h3><p>Paste a script, pick locale and voice, tune speed and pitch.</p></div>
-<div class="step reveal"><h3>Preview free</h3><p>Hear it instantly in the browser before spending a single credit.</p></div>
-<div class="step reveal"><h3>Generate</h3><p>Credits reserve atomically; the job runs inline or via cron queue.</p></div>
-<div class="step reveal"><h3>Download &amp; own it</h3><p>MP3/WAV lands in your private library, ready for video, courses or ads.</p></div>
+<div class="step reveal"><h3>Write in Studio</h3><p>Paste a script, pick locale and voice, tune speed and pitch.</p><button type="button" id="step1Btn">Write a script</button></div>
+<div class="step reveal"><h3>Preview free</h3><p>Hear it instantly in the browser before spending a single credit.</p><button type="button" id="step2Btn">Preview free now</button></div>
+<div class="step reveal"><h3>Generate</h3><p>Credits reserve atomically; the job runs inline or via cron queue.</p><button type="button" id="step3Btn">Estimate generation</button></div>
+<div class="step reveal"><h3>Download &amp; own it</h3><p>MP3/WAV lands in your private library, ready for video, courses or ads.</p><button type="button" id="step4Btn">About MP3 download</button></div>
 </div></div></section>
 
 <section id="pricing"><div class="wrap">
 <h2>Simple pricing in rupees</h2>
 <p class="lead">Sample plans you can edit in admin. Online payment connects through your gateway with verified webhooks.</p>
 <div class="pricing">
-<div class="plan reveal"><h3>Free</h3><div class="price">₹0<small>/month</small></div><ul><li>5,000 characters / month</li><li>Browser voice preview</li><li>Projects &amp; pronunciation</li><li>1,000 chars per job</li></ul><a class="btn ghost" href="https://github.com/shubhamgautambagde/ai-voice-text-to-speech-platform">Start free</a></div>
-<div class="plan hot reveal"><span class="tag">Most popular</span><h3>Creator</h3><div class="price">₹999<small>/month</small></div><ul><li>100,000 characters / month</li><li>Downloadable MP3/WAV</li><li>Private audio library</li><li>5,000 chars per job</li><li>Usage CSV export</li></ul><a class="btn" href="https://github.com/shubhamgautambagde/ai-voice-text-to-speech-platform">Choose Creator</a></div>
-<div class="plan reveal"><h3>Pro</h3><div class="price">₹2,499<small>/month</small></div><ul><li>500,000 characters / month</li><li>Consent-gated custom voices</li><li>10,000 chars per job</li><li>Priority queue processing</li><li>Everything in Creator</li></ul><a class="btn ghost" href="https://github.com/shubhamgautambagde/ai-voice-text-to-speech-platform">Choose Pro</a></div>
-</div></div></section>
+<div class="plan reveal"><h3>Free</h3><div class="price">₹0<small>/month</small></div><ul><li>5,000 characters / month</li><li>Browser voice preview</li><li>Projects &amp; pronunciation</li><li>1,000 chars per job</li></ul><button class="btn ghost planBtn" type="button" data-plan="5000" data-name="Free" data-price="₹0/month" aria-pressed="true">Start free</button></div>
+<div class="plan hot reveal"><span class="tag">Most popular</span><h3>Creator</h3><div class="price">₹999<small>/month</small></div><ul><li>100,000 characters / month</li><li>Downloadable MP3/WAV</li><li>Private audio library</li><li>5,000 chars per job</li><li>Usage CSV export</li></ul><button class="btn planBtn" type="button" data-plan="100000" data-name="Creator" data-price="₹999/month" aria-pressed="false">Choose Creator</button></div>
+<div class="plan reveal"><h3>Pro</h3><div class="price">₹2,499<small>/month</small></div><ul><li>500,000 characters / month</li><li>Consent-gated custom voices</li><li>10,000 chars per job</li><li>Priority queue processing</li><li>Everything in Creator</li></ul><button class="btn ghost planBtn" type="button" data-plan="500000" data-name="Pro" data-price="₹2,499/month" aria-pressed="false">Choose Pro</button></div>
+</div>
+<div class="notice" id="planSummary" role="status" aria-live="polite" style="max-width:780px;margin:26px auto 0">Selected plan: <strong>Free — ₹0/month</strong> · 5,000 characters/month. The studio quota indicator above now uses this plan. Honest note: no checkout runs on this demo page — in the full app, admin assigns plans until the owner connects a payment gateway with verified webhooks. <a href="https://github.com/shubhamgautambagde/ai-voice-text-to-speech-platform" style="text-decoration:underline">Get the source on GitHub</a>.</div>
+</div></section>
 
 <section id="faq"><div class="wrap">
 <h2>Honest answers</h2>
@@ -197,6 +257,7 @@ input[type=range]{width:100%;accent-color:var(--a)}
 
 <footer><div class="wrap">
 <span>VoiceStudio — AI Voice &amp; Text-to-Speech Platform · PHP + MySQL, self-hosted</span>
+<span><a href="#studio">Studio</a> · <a href="#features">Features</a> · <a href="#pricing">Pricing</a> · <a href="#faq">FAQ</a> · <a href="#top">Back to top</a></span>
 <a href="https://github.com/shubhamgautambagde/ai-voice-text-to-speech-platform">github.com/shubhamgautambagde/ai-voice-text-to-speech-platform</a>
 </div></footer>
 
@@ -207,8 +268,22 @@ var $=function(id){return document.getElementById(id)};
 var wave=$('wave'),heights=[35,55,80,45,95,60,100,50,75,90,40,65,85,55,100,70,45,80,60,95,50,75,40,88,62,98,52,72,42,84,58,92,48,68,78,44,90,56,100,64];
 heights.forEach(function(h,i){var b=document.createElement('i');b.style.height=h+'%';b.style.animationDelay=(i*0.05)+'s';wave.appendChild(b)});
 var textEl=$('scriptText'),titleEl=$('projTitle'),voiceSel=$('voiceSel'),rateEl=$('rate'),pitchEl=$('pitch'),planSel=$('planSel'),statusEl=$('status'),timeEl=$('time');
-var KEY='voicestudio_projects_v1',voices=[];
-function fmt(n){return n.toLocaleString('en-IN')}
+var KEY='voicestudio_projects_v1',PKEY='voicestudio_pron_v1',LKEY='voicestudio_ledger_v1',CKEY='voicestudio_consent_v1',PLANKEY='voicestudio_plan_v1',voices=[],playing=false,elapsedTimer=null,elapsedSec=0;
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function read(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
+function planName(){var o=planSel.options[planSel.selectedIndex];return o?o.textContent.split('—')[0].trim():'Free'}
+function escRe(t){return t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+function getPron(){var a=read(PKEY,[]);return Array.isArray(a)?a:[]}
+function spokenText(text){var out=text;getPron().forEach(function(e){if(e.word)out=out.replace(new RegExp('\\b'+escRe(e.word)+'\\b','gi'),e.say)});return out}
+function getLedger(){var a=read(LKEY,[]);return Array.isArray(a)?a:[]}
+function renderLedger(){var el=$('ledgerList'),items=getLedger();el.innerHTML='';if(!items.length){el.innerHTML='<p style="margin:10px 0">No previews logged yet. Press Play preview and the entry appears here.</p>';return}items.slice(0,10).forEach(function(e){var d=document.createElement('div');d.className='entry';d.textContent=new Date(e.at).toLocaleString()+' · '+fmt(e.chars)+' characters · '+fmt(e.credits)+' credits · '+e.plan+' plan · '+(e.voice||'default voice');el.appendChild(d)});if(items.length>10){var p=document.createElement('p');p.textContent='Showing latest 10 of '+items.length+' entries. CSV export includes all.';el.appendChild(p)}}
+function logUsage(chars){var v=voices[Number(voiceSel.value)];var items=getLedger();items.unshift({at:new Date().toISOString(),chars:chars,credits:chars,plan:planName(),voice:v?v.name:''});store(LKEY,items.slice(0,500));renderLedger();renderAdmin()}
+function exportCSV(){var rows=[['date','characters','credits','plan','voice']];getLedger().forEach(function(e){rows.push([e.at,e.chars,e.credits,e.plan,e.voice||''])});var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\n');var blob=new Blob([csv],{type:'text/csv'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='voicestudio-usage.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);setStatus('Usage CSV downloaded ('+(rows.length-1)+' entries).')}
+function renderPron(){var el=$('pronList'),items=getPron();el.innerHTML='';if(!items.length){el.innerHTML='<p style="margin:10px 0">No pronunciation entries yet. Add one above, for example Nagpur, say it as Naag-poor.</p>';return}items.forEach(function(e){var d=document.createElement('div');d.className='entry';var sp=document.createElement('span');sp.textContent=e.word+' → say "'+e.say+'"';var del=document.createElement('button');del.type='button';del.textContent='Delete';del.addEventListener('click',function(){store(PKEY,getPron().filter(function(x){return x.word.toLowerCase()!==e.word.toLowerCase()}));renderPron();setStatus('Pronunciation entry deleted.')});d.appendChild(sp);d.appendChild(del);el.appendChild(d)})}
+function renderConsent(){var c=read(CKEY,null);$('consentStatus').textContent=c?('Demo consent recorded for "'+c.name+'" on '+new Date(c.at).toLocaleString()+'. Cloning is still not available in this demo; the full app also needs a licensed provider. You can revoke below.'):'No consent record. Custom voices stay blocked.'}
+function renderAdmin(){var el=$('adminSummary');if(!el)return;var used=getLedger().reduce(function(a,e){return a+(e.chars||0)},0);el.textContent='Selected plan: '+planName()+' · quota '+fmt(parseInt(planSel.value,10)||0)+' characters/month · demo previews logged: '+getLedger().length+' ('+fmt(used)+' characters) · saved projects: '+getProjects().length+' · pronunciation entries: '+getPron().length+' · consent record: '+(read(CKEY,null)?'active (demo)':'none')+'.'}
+function gotoId(id,focusId){var el=$(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});if(focusId)setTimeout(function(){var f=$(focusId);if(f)f.focus()},450)}
+function fmt(n){return n.toLocaleString('en-US')}
 function setStatus(m){statusEl.textContent=m}
 function updateCounts(){
   var n=textEl.value.length,quota=parseInt(planSel.value,10)||5000;
@@ -232,20 +307,27 @@ function loadVoices(){
   var en=voices.findIndex(function(v){return /^en/i.test(v.lang)});
   voiceSel.value=(prev&&voices[Number(prev)])?prev:String(enIN>=0?enIN:(en>=0?en:0));
 }
-function stopSpeech(msg){if('speechSynthesis' in window)window.speechSynthesis.cancel();timeEl.textContent='Ready';if(msg)setStatus(msg)}
-$('playBtn').addEventListener('click',function(){
-  var text=textEl.value.trim();
-  if(!text){setStatus('Type some text first, then press Play.');textEl.focus();return}
-  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){setStatus('Speech synthesis is not available in this browser. Try Chrome, Edge or Safari. Counter and projects still work.');return}
+function stopSpeech(msg){if('speechSynthesis' in window)window.speechSynthesis.cancel();playing=false;clearInterval(elapsedTimer);var b=$('wavePlayBtn');if(b)b.textContent='▶';timeEl.textContent='Ready';if(msg)setStatus(msg)}
+function speakFrom(text){
+  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){setStatus('Speech synthesis is not available in this browser. Try Chrome, Edge or Safari. Counter, pronunciation, ledger and projects still work.');return false}
   window.speechSynthesis.cancel();
-  var u=new SpeechSynthesisUtterance(text);
+  var spoken=spokenText(text);
+  var u=new SpeechSynthesisUtterance(spoken);
   var v=voices[Number(voiceSel.value)];if(v){u.voice=v;u.lang=v.lang}
   u.rate=Number(rateEl.value);u.pitch=Number(pitchEl.value);
-  u.onstart=function(){timeEl.textContent='Playing';setStatus('Playing browser voice preview...')};
-  u.onend=function(){timeEl.textContent='Ready';setStatus('Preview finished. No credits were charged in this browser demo.')};
-  u.onerror=function(e){timeEl.textContent='Ready';setStatus('Preview stopped'+(e&&e.error?(' ('+e.error+')'):'')+'.')};
+  u.onstart=function(){playing=true;elapsedSec=0;$('wavePlayBtn').textContent='■';timeEl.textContent='Playing 0:00';setStatus('Playing browser voice preview...');clearInterval(elapsedTimer);elapsedTimer=setInterval(function(){elapsedSec++;timeEl.textContent='Playing '+Math.floor(elapsedSec/60)+':'+String(elapsedSec%60).padStart(2,'0')},1000)};
+  u.onend=function(){playing=false;clearInterval(elapsedTimer);$('wavePlayBtn').textContent='▶';timeEl.textContent='Ready';setStatus('Preview finished. No real credits were charged in this browser demo; the preview was logged in the ledger below.')};
+  u.onerror=function(e){playing=false;clearInterval(elapsedTimer);$('wavePlayBtn').textContent='▶';timeEl.textContent='Ready';setStatus('Preview stopped'+(e&&e.error?(' ('+e.error+')'):'')+'.')};
   window.speechSynthesis.speak(u);
-});
+  logUsage(text.length);
+  return true;
+}
+function playScript(){
+  var text=textEl.value.trim();
+  if(!text){setStatus('Type some text first, then press Play.');textEl.focus();return}
+  speakFrom(text);
+}
+$('playBtn').addEventListener('click',playScript);
 $('stopBtn').addEventListener('click',function(){stopSpeech('Stopped.')});
 $('clearBtn').addEventListener('click',function(){textEl.value='';updateCounts();textEl.focus()});
 function getProjects(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
@@ -285,6 +367,38 @@ if('speechSynthesis' in window&&typeof window.speechSynthesis.addEventListener==
 else if('speechSynthesis' in window)window.speechSynthesis.onvoiceschanged=loadVoices;
 updateCounts();renderProjects();
 if(!('speechSynthesis' in window))setStatus('Speech synthesis is not available here; counter, quota and projects still work.');
+document.querySelectorAll('.sample').forEach(function(b){b.addEventListener('click',function(){textEl.value=b.getAttribute('data-sample');updateCounts();setStatus('Sample script loaded. Press Play preview to hear it.');textEl.focus()})});
+$('wavePlayBtn').addEventListener('click',function(){if(playing)stopSpeech('Stopped.');else playScript()});
+function waveSeek(clientX){var r=wave.getBoundingClientRect();var frac=r.width?Math.min(1,Math.max(0,(clientX-r.left)/r.width)):0;var words=textEl.value.trim().split(/\s+/).filter(Boolean);if(!words.length){setStatus('Type some text first, then click the waveform.');return}var start=Math.floor(frac*words.length);setStatus('Playing from about '+Math.round(frac*100)+'% of the script...');speakFrom(words.slice(start).join(' '))}
+wave.addEventListener('click',function(e){waveSeek(e.clientX)});
+wave.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();playScript()}});
+$('pauseBtn').addEventListener('click',function(){if(!('speechSynthesis' in window)){setStatus('Speech synthesis is not available in this browser.');return}if(window.speechSynthesis.paused){window.speechSynthesis.resume();setStatus('Resumed.')}else if(playing||window.speechSynthesis.speaking){window.speechSynthesis.pause();setStatus('Paused. Press Pause / resume again to continue.')}else setStatus('Nothing is playing. Press Play preview first.')});
+function showMp3(){var n=$('mp3Notice');n.hidden=false;gotoId('mp3Notice');setStatus('MP3 download needs the owner licensed TTS provider in the full app — see the explanation above. No fake file was created.')}
+$('mp3Btn').addEventListener('click',showMp3);
+$('exportBtn').addEventListener('click',exportCSV);
+$('exportBtn2').addEventListener('click',exportCSV);
+$('clearLedgerBtn').addEventListener('click',function(){store(LKEY,[]);renderLedger();renderAdmin();setStatus('Demo ledger cleared.')});
+$('pronAddBtn').addEventListener('click',function(){var w=$('pronWord').value.trim(),say=$('pronSay').value.trim();if(!w||!say){setStatus('Enter both the written word and how to say it.');return}var items=getPron().filter(function(x){return x.word.toLowerCase()!==w.toLowerCase()});items.unshift({word:w,say:say});store(PKEY,items);renderPron();renderAdmin();$('pronWord').value='';$('pronSay').value='';setStatus('Pronunciation saved: '+w+' will be spoken as "'+say+'". Press Play to hear it.');$('pronPreview').textContent='Spoken text will be: '+spokenText(textEl.value)});
+$('pronPreviewBtn').addEventListener('click',function(){$('pronPreview').textContent='Spoken text will be: '+spokenText(textEl.value||'(script is empty)')});
+$('consentBtn').addEventListener('click',function(){var name=$('customVoiceName').value.trim();if(!name){$('consentStatus').textContent='Enter a custom voice name first.';return}if(!$('consentCheck').checked){$('consentStatus').textContent='Consent checkbox is required — custom voices stay blocked without it.';return}store(CKEY,{name:name,at:new Date().toISOString()});renderConsent();renderAdmin();setStatus('Demo consent recorded. Voice cloning is not available in this demo.')});
+$('revokeBtn').addEventListener('click',function(){try{localStorage.removeItem(CKEY)}catch(e){}$('consentCheck').checked=false;renderConsent();renderAdmin();setStatus('Consent revoked. Custom voices are blocked again.')});
+$('refreshAdminBtn').addEventListener('click',function(){renderAdmin();setStatus('Demo admin summary refreshed.')});
+$('resetDemoBtn').addEventListener('click',function(){[KEY,PKEY,LKEY,CKEY,PLANKEY].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});selectPlan('5000','Free','₹0/month',false);renderProjects();renderPron();renderLedger();renderConsent();renderAdmin();setStatus('Demo data reset: projects, pronunciation, ledger, consent and plan cleared from this browser.')});
+$('guestBtn').addEventListener('click',function(){gotoId('studio');setTimeout(playScript,500)});
+$('pronBtn').addEventListener('click',function(){gotoId('pronPanel','pronWord')});
+$('consentCardBtn').addEventListener('click',function(){gotoId('consentPanel','customVoiceName')});
+$('ledgerBtn').addEventListener('click',function(){gotoId('ledgerPanel')});
+$('libraryBtn').addEventListener('click',function(){gotoId('projectList');setStatus('Your saved projects are your demo library. Real MP3/WAV files live in private storage in the full app.');showMp3()});
+$('adminBtn').addEventListener('click',function(){renderAdmin();gotoId('adminPanel')});
+$('step1Btn').addEventListener('click',function(){gotoId('studio','scriptText')});
+$('step2Btn').addEventListener('click',function(){gotoId('studio');setTimeout(playScript,500)});
+$('step3Btn').addEventListener('click',function(){gotoId('studio');var n=textEl.value.trim().length;setStatus(n?('Generation estimate: '+fmt(n)+' characters = '+fmt(n)+' credits on the '+planName()+' plan. In the full app credits reserve atomically and auto-refund on failure; this demo charges nothing.'):('Write a script first, then estimate generation.'))});
+$('step4Btn').addEventListener('click',showMp3);
+function selectPlan(value,name,price,announce){planSel.value=value;store(PLANKEY,{value:value,name:name,price:price});document.querySelectorAll('.planBtn').forEach(function(b){var on=b.getAttribute('data-plan')===value;b.setAttribute('aria-pressed',on?'true':'false');var card=b.closest('.plan');if(card)card.classList.toggle('selected',on)});var quota=parseInt(value,10)||0;$('planSummary').innerHTML='Selected plan: <strong>'+name+' — '+price+'</strong> · '+fmt(quota)+' characters/month. The studio quota indicator now uses this plan. Honest note: no checkout runs on this demo page — in the full app, admin assigns plans until the owner connects a payment gateway with verified webhooks. <a href="https://github.com/shubhamgautambagde/ai-voice-text-to-speech-platform" style="text-decoration:underline">Get the source on GitHub</a>.';updateCounts();renderAdmin();if(announce!==false)setStatus(name+' plan selected ('+price+', '+fmt(quota)+' characters/month). Quota indicator updated. No payment was taken.')}
+document.querySelectorAll('.planBtn').forEach(function(b){b.addEventListener('click',function(){selectPlan(b.getAttribute('data-plan'),b.getAttribute('data-name'),b.getAttribute('data-price'))})});
+planSel.addEventListener('change',function(){var b=document.querySelector('.planBtn[data-plan="'+planSel.value+'"]');if(b)selectPlan(b.getAttribute('data-plan'),b.getAttribute('data-name'),b.getAttribute('data-price'),false)});
+var savedPlan=read(PLANKEY,null);if(savedPlan&&savedPlan.value)selectPlan(savedPlan.value,savedPlan.name,savedPlan.price,false);else selectPlan('5000','Free','₹0/month',false);
+renderPron();renderLedger();renderConsent();renderAdmin();
 var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('in')})},{threshold:.12}):null;
 document.querySelectorAll('.reveal').forEach(function(el){if(io)io.observe(el);else el.classList.add('in')});
 })();
